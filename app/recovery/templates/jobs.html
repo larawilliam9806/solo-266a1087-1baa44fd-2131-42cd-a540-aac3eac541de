@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}备份与挂接 - 质检分区恢复台{% endblock %}
+{% block content %}
+<h2>备份上传与月分区挂接</h2>
+<form method="post" action="{{ url_for('jobs') }}" enctype="multipart/form-data" class="card">
+  <label>缺失月份 <input type="month" name="month" value="2026-03" required></label>
+  <label>备份 CSV（流水号、UTC 时间、质检结果）
+    <input type="file" name="backup" accept=".csv,text/csv" required>
+  </label>
+  <button type="submit">上传并校验</button>
+  <p class="hint">
+    校验通过后备份行进入暂存表，挂接成功前在流水查询中不可见；期间该月补报照常写入默认分区并可查询。
+  </p>
+</form>
+
+<table>
+  <thead>
+    <tr><th>任务</th><th>月份</th><th>备份文件</th><th>状态</th><th>备份行数</th><th>创建时间</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr>
+      <td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ j.id[:8] }}…</a></td>
+      <td>{{ j.target_month }}</td>
+      <td>{{ j.source_filename }}</td>
+      <td><span class="status {{ j.status }}">{{ j.status }}</span></td>
+      <td>{{ j.rows_in_backup if j.rows_in_backup is not none else '—' }}</td>
+      <td>{{ j.created_at | dt }}</td>
+      <td><a href="{{ url_for('job_detail', job_id=j.id) }}">详情</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">暂无任务</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

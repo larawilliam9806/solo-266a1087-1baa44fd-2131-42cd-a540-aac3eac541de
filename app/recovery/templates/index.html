@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}总览 - 质检分区恢复台{% endblock %}
+{% block content %}
+<h2>分区总览</h2>
+<table>
+  <thead><tr><th>分区</th><th>范围/类型</th><th>估算行数</th></tr></thead>
+  <tbody>
+  {% for p in partitions %}
+    <tr>
+      <td><code>{{ p.name }}</code></td>
+      <td><code>{{ p.bound }}</code></td>
+      <td>{{ p.approx_rows }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3">暂无分区信息</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>按月数据分布</h2>
+<table>
+  <thead><tr><th>月份</th><th>流水行数</th><th>样例来源分区</th><th>操作</th></tr></thead>
+  <tbody>
+  {% for m in months %}
+    <tr>
+      <td>{{ m.month }}</td>
+      <td>{{ m.rows }}</td>
+      <td><code>{{ m.sample_partition }}</code></td>
+      <td>
+        <a href="{{ url_for('records', month=m.month) }}">查流水</a> |
+        <a href="{{ url_for('reports', month=m.month) }}">查补报</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>最近恢复任务</h2>
+<table>
+  <thead><tr><th>任务</th><th>月份</th><th>状态</th><th>创建时间</th></tr></thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr>
+      <td><a href="{{ url_for('job_detail', job_id=j.id) }}">{{ j.id[:8] }}…</a></td>
+      <td>{{ j.target_month }}</td>
+      <td><span class="status {{ j.status }}">{{ j.status }}</span></td>
+      <td>{{ j.created_at | dt }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4">暂无恢复任务</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

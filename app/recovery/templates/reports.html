@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}补报记录 - 质检分区恢复台{% endblock %}
+{% block content %}
+<h2>补报记录</h2>
+<form method="get" action="{{ url_for('reports') }}" class="inline">
+  <label>月份 <input type="month" name="month" value="{{ month or '' }}"></label>
+  <button type="submit">按月筛选</button>
+  {% if month %}<a href="{{ url_for('reports') }}">清除筛选</a>{% endif %}
+</form>
+
+<h3>新增补报</h3>
+<form method="post" action="{{ url_for('new_report') }}" class="card">
+  <label>月份 <input type="month" name="month" value="{{ month or '2026-03' }}" required></label>
+  <label>流水号 <input name="serial_no" placeholder="SN-03-xxxx" required></label>
+  <label>UTC 时间 <input name="inspected_at" placeholder="2026-03-15T08:30:00Z" required></label>
+  <label>质检结果 <input name="result" placeholder="合格/不合格/复检合格" required></label>
+  <button type="submit">提交补报</button>
+  <p class="hint">月分区缺失时自动写入默认分区；挂接后自动改为写入新分区。同号补报会被拒绝，库内值保留。</p>
+</form>
+
+<table>
+  <thead><tr><th>流水号</th><th>UTC 质检时间</th><th>结果</th><th>写入分区</th><th>补报时间</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.serial_no }}</td>
+      <td>{{ r.inspected_at | dt }}</td>
+      <td>{{ r.result }}</td>
+      <td><code>{{ r.source_partition }}</code></td>
+      <td>{{ r.created_at | dt }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">暂无补报记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ month }} 流水 - 质检分区恢复台{% endblock %}
+{% block content %}
+<h2>{{ month }} 月度流水</h2>
+<form method="get" action="{{ url_for('records') }}" class="inline">
+  <label>月份 <input type="month" name="month" value="{{ month }}" required></label>
+  <button type="submit">查询</button>
+</form>
+<p>
+  月分区状态：
+  {% if partition_exists %}
+    <span class="status attached">专属月分区已挂接，读写走新分区</span>
+  {% else %}
+    <span class="status failed">月分区缺失，该月读写走默认分区 qc_records_default</span>
+  {% endif %}
+</p>
+<table>
+  <thead><tr><th>流水号</th><th>UTC 质检时间</th><th>质检结果</th><th>入库时间</th><th>来源分区</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.serial_no }}</td>
+      <td>{{ r.inspected_at | dt }}</td>
+      <td>{{ r.result }}</td>
+      <td>{{ r.created_at | dt }}</td>
+      <td><code>{{ r.source_partition }}</code></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">该月暂无流水</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
